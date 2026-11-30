@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rate Window Verifier · Recorded examples</title>
+<style>
+:root{color-scheme:light;--ink:#151f3c;--soft:#52607b;--rule:#ccd4e0;--paper:#f5f7fb;--blue:#3646bd;--orange:#923b10}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 system-ui,sans-serif}a{color:var(--blue);text-underline-offset:3px}header,main,footer{max-width:1200px;margin:auto;padding-inline:clamp(20px,5vw,70px)}header{display:flex;justify-content:space-between;align-items:center;gap:20px;padding-block:24px;border-bottom:1px solid var(--rule)}header strong{font-size:19px;letter-spacing:-.035em}header a{font-size:15px}main{padding-top:34px}h1{font-size:clamp(38px,5vw,63px);font-weight:630;letter-spacing:-.06em;line-height:1.03;margin:0 0 14px}.intro{max-width:690px;color:var(--soft);margin:0 0 28px}nav{display:flex;gap:8px;flex-wrap:wrap}button{font:inherit;font-size:15px;font-weight:550;color:var(--ink);background:white;border:1px solid var(--rule);border-radius:5px;padding:8px 14px;cursor:pointer}button[aria-pressed=true]{color:white;background:var(--blue);border-color:var(--blue)}button:focus-visible,a:focus-visible{outline:3px solid #ab5800;outline-offset:2px}.workspace{display:grid;grid-template-columns:minmax(280px,.95fr) minmax(350px,1.05fr);border-top:2px solid var(--ink);margin-top:22px;min-height:350px}article{padding:22px 30px 20px 0}h2{margin:0 0 8px;font-size:clamp(27px,3.6vw,43px);line-height:1.12;letter-spacing:-.048em}#explanation{margin:0;color:var(--soft)}.bars{margin-top:26px}.row{margin:13px 0}.barlabel{display:flex;justify-content:space-between;gap:10px;font-size:15px}.barlabel b{font-variant-numeric:tabular-nums}.track{height:10px;background:#e0e5ef;margin-top:6px}.fill{height:100%;background:var(--blue)}.gap{background:repeating-linear-gradient(135deg,#e2d3c4,#e2d3c4 6px,#f6eee5 6px,#f6eee5 12px)}.ticks{display:flex;justify-content:space-between;color:var(--soft);font-size:13px}.console{background:#192442;color:#f3f5fc;padding:20px 24px}.console h3{font-size:15px;line-height:1.4;margin:0 0 7px}.console pre{font:13px/1.5 ui-monospace,Menlo,monospace;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.console .cmd{color:#bfd4ff;margin-bottom:14px}.exit{display:block;color:#c6e4d9;font-size:13px;margin-top:12px}.proof{line-height:1.7;margin-top:26px;padding-left:23px}.proof li::marker{color:var(--blue)}footer{padding-block:20px;font-size:14px;color:var(--soft)}footer a{margin-left:12px}@media(max-width:720px){.workspace{grid-template-columns:1fr}.console{padding:18px}article{padding-right:0}header{padding-block:16px}main{padding-top:24px}nav{gap:6px}button{padding:7px 9px}footer a{display:inline-block}}
+</style></head><body>
+<header><strong>Rate Window Verifier</strong><a href="https://github.com/michi-koko-ai/rate-window-verifier">Source on GitHub</a></header>
+<main><h1>Check a rate change.</h1><p class="intro">Explore four recorded runs of the verifier. Each example pairs a claim or decision with the exact command and its output.</p>
+<nav aria-label="Recorded runs"><button data-view="compare" aria-pressed="true">Compare rates</button><button data-view="withhold" aria-pressed="false">Missing coverage</button><button data-view="disagree" aria-pressed="false">Incorrect claim</button><button data-view="proof" aria-pressed="false">Check the proof</button></nav>
+<section class="workspace" aria-live="polite"><article><h2 id="result"></h2><p id="explanation"></p><div id="visual"></div></article>
+<section class="console"><h3>Recorded command</h3><pre class="cmd" id="command"></pre><pre id="output"></pre><span class="exit" id="exit"></span></section></section></main>
+<footer>Synthetic inputs. Exact rational arithmetic.<a href="https://github.com/michi-koko-ai/rate-window-verifier/blob/main/docs/proof.md">Read the proof</a><a href="https://github.com/michi-koko-ai/rate-window-verifier/blob/main/benchmarks/README.md">Benchmark results</a></footer>
+<script src="receipts.js"></script><script>
+const descriptions = {
+  compare:["+4 percentage points","The baseline rate was 1%. The current rate is 5%. Subtracting them gives a change of four percentage points."],
+  withhold:["Comparison withheld","The current window reports six failures, but its coverage is incomplete. The verifier withholds the change."],
+  disagree:["Claim rejected","The proposed change was +5 percentage points. Recomputing both rates gives +4, so the check exits with a disagreement."],
+  proof:["12 properties checked","Z3 checked the arithmetic and decision rules of the shipped kernel. Reversing the sign and weakening the coverage guard each produced a counterexample."]
+};
+const el = id => document.getElementById(id);
+function render(view) {
+  const entry = receipts[view];
+  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-pressed',b.dataset.view===view));
+  [el('result').textContent,el('explanation').textContent] = descriptions[view];
+  el('command').textContent = '$ '+entry.command;
+  el('output').textContent = typeof entry.output==='string'?entry.output:JSON.stringify(entry.output,null,2);
+  el('exit').textContent='Exit code '+entry.exit;
+  const bar=(label,value,width,missing)=>'<div class="row"><div class="barlabel"><span>'+label+'</span><b>'+value+'</b></div><div class="track '+(missing?'gap':'')+'"><div class="fill" style="width:'+width+'%"></div></div></div>';
+  el('visual').innerHTML = view==='proof'?'<ul class="proof"><li>Six withholding decisions</li><li>Eligibility and withheld result</li><li>Exact value, range, sign and denominator</li></ul>':'<div class="bars">'+bar('Baseline','1 / 100 = 1%',10,false)+bar('Current',view==='withhold'?'Coverage incomplete':'6 / 120 = 5%',view==='withhold'?0:50,view==='withhold')+'<div class="ticks"><span>0%</span><span>Failure rate</span><span>10%</span></div></div>';
+}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>render(b.dataset.view)));
+render('compare');
+</script></body></html>

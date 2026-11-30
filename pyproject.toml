@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rate-window-verifier"
+version = "0.1.0"
+description = "Exact failure-rate comparison and claim verification for observation windows"
+requires-python = ">=3.9"
+license = {file = "LICENSE"}
+readme = "README.md"
+dependencies = []
+
+[project.urls]
+Source = "https://github.com/michi-koko-ai/rate-window-verifier"
+
+[project.scripts]
+rate-window = "rate_window_verifier:main"
+
+[tool.setuptools]
+package-dir = {"" = "skills/verify-rate-windows/scripts"}
+py-modules = ["rate_window_verifier", "rate_window_miko"]

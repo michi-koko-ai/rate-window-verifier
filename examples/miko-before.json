@@ -1,0 +1,34 @@
+{
+  "since": "2026-01-01T00:00:00.000Z",
+  "until": "2026-01-01T00:01:00.000Z",
+  "services": {
+    "gateway": {
+      "logs": [
+        {
+          "samples": 1,
+          "total": 100,
+          "clientErrors": 0,
+          "serverErrors": 1,
+          "transportErrors": 0,
+          "rateLimited": 2,
+          "gaps": []
+        }
+      ]
+    }
+  },
+  "events": {
+    "rows": [
+      {
+        "outcome": "turn.completed",
+        "count": 3
+      },
+      {
+        "outcome": "turn.cancelled",
+        "count": 1
+      }
+    ],
+    "failed": 0,
+    "attempted": 3
+  },
+  "gaps": []
+}

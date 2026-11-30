@@ -1,0 +1,46 @@
+{
+  "environment": {
+    "os": "Darwin",
+    "os_release": "25.6.0",
+    "machine": "arm64",
+    "python": "3.9.6"
+  },
+  "exhaustive": {
+    "max_attempts": 16,
+    "cases": 93636,
+    "by_status": {
+      "incomplete_coverage": 70227,
+      "no_traffic": 305,
+      "compared": 23104
+    },
+    "mismatches": 0
+  },
+  "timings": {
+    "in_process": {
+      "calls_per_sample": 6000,
+      "microseconds_per_call": [
+        2.911,
+        3.025,
+        2.969,
+        2.921,
+        2.913,
+        3.296,
+        3.152
+      ],
+      "median_us": 2.969
+    },
+    "cold_cli": {
+      "calls_per_sample": 6,
+      "microseconds_per_call": [
+        24822.201,
+        24071.16,
+        23637.486,
+        23788.542,
+        23821.819,
+        24050.639,
+        24902.118
+      ],
+      "median_us": 24050.639
+    }
+  }
+}
